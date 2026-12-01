@@ -5,8 +5,6 @@ services:
       POSTGRES_DB: cloudlab
       POSTGRES_USER: cloudlab
       POSTGRES_PASSWORD: cloudlab
-    ports:
-      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -14,6 +12,25 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/cloudlab
+      DATABASE_USERNAME: cloudlab
+      DATABASE_PASSWORD: cloudlab
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:80"
 
 volumes:
   postgres_data:
