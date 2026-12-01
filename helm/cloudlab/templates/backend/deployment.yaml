@@ -2,10 +2,10 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend
-  namespace: cloudlab
+  namespace: {{ .Release.Namespace }}
 
 spec:
-  replicas: 2
+  replicas: {{ .Values.backend.replicas }}
 
   strategy:
     type: RollingUpdate
@@ -27,8 +27,8 @@ spec:
     spec:
       containers:
         - name: backend
-          image: cloudlab-backend:0.2.0
-          imagePullPolicy: IfNotPresent
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
 
           ports:
             - name: http
@@ -36,27 +36,22 @@ spec:
 
           env:
             - name: DATABASE_URL
-              value: jdbc:postgresql://postgres:5432/cloudlab
+              value: "jdbc:postgresql://postgres:5432/{{ .Values.postgres.database }}"
 
             - name: DATABASE_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: postgres-secret
+                  name: {{ .Values.postgres.existingSecret }}
                   key: POSTGRES_USER
 
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres-secret
+                  name: {{ .Values.postgres.existingSecret }}
                   key: POSTGRES_PASSWORD
 
           resources:
-            requests:
-              cpu: 250m
-              memory: 256Mi
-            limits:
-              cpu: 1000m
-              memory: 1Gi
+            {{- toYaml .Values.backend.resources | nindent 12 }}
 
           startupProbe:
             httpGet:

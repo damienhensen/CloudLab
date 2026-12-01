@@ -1,0 +1,13 @@
+backend:
+  replicas: 2
+
+frontend:
+  replicas: 2
+
+postgres:
+  storage:
+    className: standard
+
+gateway:
+  enabled: true
+  className: cloud-provider-kind

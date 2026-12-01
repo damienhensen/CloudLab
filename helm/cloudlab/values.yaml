@@ -1,0 +1,53 @@
+backend:
+  replicas: 2
+
+  image:
+    repository: cloudlab-backend
+    tag: "0.2.0"
+    pullPolicy: IfNotPresent
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+frontend:
+  replicas: 2
+
+  image:
+    repository: cloudlab-frontend
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+postgres:
+  image: postgres:19-alpine
+  existingSecret: postgres-secret
+
+  database: cloudlab
+
+  storage:
+    className: standard
+    size: 1Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+gateway:
+  enabled: true
+  className: cloud-provider-kind

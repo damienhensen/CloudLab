@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: postgres
-  namespace: cloudlab
+  namespace: {{ .Release.Namespace }}
 spec:
   serviceName: postgres-headless
   replicas: 1
@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:19-alpine
+          image: {{ .Values.postgres.image | quote }}
 
           ports:
             - name: postgres
@@ -27,15 +27,10 @@ spec:
 
           envFrom:
             - secretRef:
-                name: postgres-secret
+                name: {{ .Values.postgres.existingSecret }}
 
           resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 1000m
-              memory: 1Gi
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
 
           readinessProbe:
             exec:
@@ -57,7 +52,7 @@ spec:
       spec:
         accessModes:
           - ReadWriteOnce
-        storageClassName: standard
+        storageClassName: {{ .Values.postgres.storage.className | quote }}
         resources:
           requests:
-            storage: 1Gi
+            storage: {{ .Values.postgres.storage.size | quote }}
