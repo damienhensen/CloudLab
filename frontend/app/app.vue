@@ -182,6 +182,7 @@ async function deleteTask(id: number) {
       <form class="flex gap-3" @submit.prevent="createTask">
         <input
           v-model="title"
+          data-cy="task-input"
           maxlength="255"
           placeholder="Add a new task..."
           aria-label="New task title"
@@ -190,6 +191,7 @@ async function deleteTask(id: number) {
 
         <button
           type="submit"
+          data-cy="add-task"
           :disabled="submitting || !title.trim()"
           class="cursor-pointer rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -247,10 +249,12 @@ async function deleteTask(id: number) {
           <div
             v-for="task in filteredTasks"
             :key="task.id"
+            data-cy="task-row"
             class="group flex items-center gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-4 transition hover:border-zinc-700"
           >
             <input
               type="checkbox"
+              data-cy="task-checkbox"
               :checked="task.completed"
               :aria-label="`Toggle ${task.title}`"
               class="size-5 shrink-0 cursor-pointer accent-emerald-500"
@@ -267,6 +271,7 @@ async function deleteTask(id: number) {
             </span>
 
             <button
+              data-cy="delete-task"
               :aria-label="`Delete ${task.title}`"
               class="cursor-pointer rounded-lg px-3 py-2 text-xs text-zinc-500 transition hover:bg-red-500/10 hover:text-red-400"
               @click="deleteTask(task.id)"
