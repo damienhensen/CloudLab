@@ -1,0 +1,82 @@
+---
+- name: Prepare Kubernetes nodes
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install required packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - ca-certificates
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Download K3s installer
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /usr/local/bin/install-k3s.sh
+        mode: "0755"
+
+- name: Install Kubernetes control plane
+  hosts: control_plane
+  become: true
+
+  tasks:
+    - name: Install K3s server
+      ansible.builtin.command:
+        cmd: >
+          /usr/local/bin/install-k3s.sh server
+          --node-ip {{ private_ip }}
+          --advertise-address {{ private_ip }}
+        creates: /etc/systemd/system/k3s.service
+
+    - name: Ensure K3s is running
+      ansible.builtin.systemd:
+        name: k3s
+        state: started
+        enabled: true
+
+    - name: Wait for Kubernetes API
+      ansible.builtin.command:
+        cmd: k3s kubectl get --raw=/readyz
+      register: api_status
+      until: api_status.rc == 0
+      retries: 30
+      delay: 5
+      changed_when: false
+
+    - name: Read K3s version
+      ansible.builtin.command: k3s --version
+      register: k3s_version
+      changed_when: false
+
+    - name: Read cluster join token
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/k3s/server/node-token
+      register: k3s_token
+      no_log: true
+
+- name: Join Kubernetes workers
+  hosts: workers
+  become: true
+
+  tasks:
+    - name: Install K3s agent
+      ansible.builtin.command:
+        cmd: >
+          /usr/local/bin/install-k3s.sh agent
+          --node-ip {{ private_ip }}
+        creates: /etc/systemd/system/k3s-agent.service
+      environment:
+        K3S_URL: "https://{{ hostvars['control'].private_ip }}:6443"
+        K3S_TOKEN: "{{ hostvars['control'].k3s_token.content | b64decode | trim }}"
+        INSTALL_K3S_VERSION: "{{ hostvars['control'].k3s_version.stdout_lines[0].split()[2] }}"
+      no_log: true
+
+    - name: Ensure K3s agent is running
+      ansible.builtin.systemd:
+        name: k3s-agent
+        state: started
+        enabled: true
