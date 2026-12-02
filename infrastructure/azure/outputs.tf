@@ -21,3 +21,17 @@ output "acr_name" {
 output "acr_login_server" {
   value = azurerm_container_registry.main.login_server
 }
+
+output "node_public_ips" {
+  value = {
+    for name, ip in azurerm_public_ip.nodes :
+    name => ip.ip_address
+  }
+}
+
+output "node_private_ips" {
+  value = {
+    for name, nic in azurerm_network_interface.nodes :
+    name => nic.private_ip_address
+  }
+}
