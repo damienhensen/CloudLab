@@ -1,0 +1,24 @@
+imagePullSecrets:
+  - name: acr-secret
+
+backend:
+  replicas: 2
+  image:
+    repository: acrcloudlabdev01.azurecr.io/cloudlab-backend
+    tag: "0.2.0"
+    pullPolicy: IfNotPresent
+
+frontend:
+  replicas: 2
+  image:
+    repository: acrcloudlabdev01.azurecr.io/cloudlab-frontend
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+
+postgres:
+  storage:
+    className: local-path
+    size: 1Gi
+
+gateway:
+  enabled: false

@@ -1,3 +1,5 @@
+imagePullSecrets: []
+
 backend:
   replicas: 2
 
