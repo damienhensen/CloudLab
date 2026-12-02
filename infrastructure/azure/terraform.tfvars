@@ -1,0 +1,6 @@
+project_name    = "cloudlab"
+environment     = "dev"
+location        = "swedencentral"
+vnet_cidr       = "10.10.0.0/16"
+aks_subnet_cidr = "10.10.1.0/24"
+acr_name        = "acrcloudlabdev01"
