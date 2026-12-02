@@ -15,6 +15,18 @@ resource "azurerm_network_security_group" "kubernetes" {
     destination_address_prefix = "*"
   }
 
+  security_rule {
+    name                       = "AllowHTTP"
+    priority                   = 110
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = var.ssh_source_cidr
+    destination_address_prefix = "*"
+  }
+
   tags = azurerm_resource_group.main.tags
 }
 

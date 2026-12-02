@@ -53,3 +53,4 @@ postgres:
 gateway:
   enabled: true
   className: cloud-provider-kind
+  port: 80

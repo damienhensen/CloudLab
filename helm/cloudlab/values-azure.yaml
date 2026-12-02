@@ -21,4 +21,6 @@ postgres:
     size: 1Gi
 
 gateway:
-  enabled: false
+  enabled: true
+  className: traefik
+  port: 8000
