@@ -74,10 +74,6 @@ stages:
             displayName: Install frontend dependencies
 
           - script: |
-              docker compose down
-            displayName: Stop application stack
-
-          - script: |
               npm run test:e2e -- \
                 --config baseUrl=http://localhost:3000 \
                 --reporter junit |
