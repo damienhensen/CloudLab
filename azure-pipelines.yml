@@ -40,3 +40,65 @@ stages:
               searchFolder: "$(System.DefaultWorkingDirectory)/backend/target"
               failTaskOnFailedTests: true
               failTaskOnMissingResultsFile: true
+
+      - job: EndToEndTests
+        displayName: End-to-end tests
+
+        steps:
+          - checkout: self
+
+          - task: NodeTool@0
+            displayName: Install Node.js
+            inputs:
+              versionSpec: '22.x'
+
+          - script: |
+              docker compose up -d --build
+            displayName: Start application stack
+
+          - script: |
+              for i in {1..60}; do
+                if curl -fsS http://localhost:3000/api/tasks; then
+                  exit 0
+                fi
+
+                sleep 5
+              done
+
+              echo "Application did not become ready"
+              exit 1
+            displayName: Wait for application
+
+          - script: npm ci
+            workingDirectory: frontend
+            displayName: Install frontend dependencies
+
+          - script: |
+            docker compose down
+            displayName: Stop application stack
+          
+          - script: |
+              npm run test:e2e -- \
+                --config baseUrl=http://localhost:3000 \
+                --reporter junit |
+                --reporter-options "mochaFile=results/test-[hash].xml,toConsole=true"
+            workingDirectory: frontend
+            displayName: Run Cypress tests
+
+          - task: PublishTestResults@2
+            displayName: Publish Cypress test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: 'results/test-*.xml'
+              searchFolder: '$(System.DefaultWorkingDirectory)/frontend'
+              failTaskOnFailedTests: true
+              failTaskOnMissingResultsFile: true
+            
+          - script: docker compose logs
+            displayName: Collect application logs
+            condition: failed()
+
+          - script: docker compose down -v
+            displayName: Clean up containers
+            condition: always()
