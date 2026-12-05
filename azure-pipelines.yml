@@ -118,6 +118,7 @@ stages:
               containerRegistry: cloudlab-acr
               repository: cloudlab-backend
               Dockerfile: backend/Dockerfile
+              arguments: --pull
               buildContext: backend
               tags: |
                 $(Build.BuildId)
@@ -129,6 +130,7 @@ stages:
               containerRegistry: cloudlab-acr
               repository: cloudlab-frontend
               Dockerfile: frontend/Dockerfile
+              arguments: --pull
               buildContext: frontend
               tags: |
                 $(Build.BuildId)
