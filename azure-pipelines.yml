@@ -50,7 +50,7 @@ stages:
           - task: UseNode@1
             displayName: Install Node.js
             inputs:
-              version: '22.x'
+              version: "22.x"
 
           - script: |
               docker compose up -d --build
@@ -98,3 +98,26 @@ stages:
           - script: docker compose down -v
             displayName: Clean up containers
             condition: always()
+
+  - stage: Build
+    displayName: Build and publish container images
+    dependsOn: Test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+    jobs:
+      - job: BuildImages
+        displayName: Build container images
+
+        steps:
+          - checkout: self
+
+          - task: Docker@2
+            displayName: Build and push backend
+            inputs:
+              command: buildAndPush
+              containerRegistry: cloudlab-acr
+              repository: cloudlab-frontend
+              Dockerfile: frontend/Dockerfile
+              buildContext: frontend
+              tags: |
+                $(Build.BuildId)
