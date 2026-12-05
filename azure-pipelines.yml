@@ -116,6 +116,17 @@ stages:
             inputs:
               command: buildAndPush
               containerRegistry: cloudlab-acr
+              repository: cloudlab-backend
+              Dockerfile: backend/Dockerfile
+              buildContext: backend
+              tags: |
+                $(Build.BuildId)
+
+          - task: Docker@2
+            displayName: Build and push frontend
+            inputs:
+              command: buildAndPush
+              containerRegistry: cloudlab-acr
               repository: cloudlab-frontend
               Dockerfile: frontend/Dockerfile
               buildContext: frontend
