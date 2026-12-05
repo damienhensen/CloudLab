@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudlab
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/damienhensen/CloudLab.git
+    targetRevision: main
+    path: helm/cloudlab
+
+    helm:
+      releaseName: cloudlab
+      valueFiles:
+        - values-azure.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudlab
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
