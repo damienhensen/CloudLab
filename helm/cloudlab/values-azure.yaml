@@ -4,13 +4,13 @@ backend:
   replicas: 2
   image:
     repository: acrcloudlabdev01.azurecr.io/cloudlab-backend
-    tag: "7"
+    tag: "10"
     pullPolicy: IfNotPresent
 frontend:
   replicas: 2
   image:
     repository: acrcloudlabdev01.azurecr.io/cloudlab-frontend
-    tag: "7"
+    tag: "10"
     pullPolicy: IfNotPresent
 postgres:
   storage:
