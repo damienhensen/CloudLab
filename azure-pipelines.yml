@@ -50,7 +50,7 @@ stages:
           - task: NodeTool@0
             displayName: Install Node.js
             inputs:
-              versionSpec: '22.x'
+              versionSpec: "22.x"
 
           - script: |
               docker compose up -d --build
@@ -74,9 +74,9 @@ stages:
             displayName: Install frontend dependencies
 
           - script: |
-            docker compose down
+              docker compose down
             displayName: Stop application stack
-          
+
           - script: |
               npm run test:e2e -- \
                 --config baseUrl=http://localhost:3000 \
@@ -90,11 +90,11 @@ stages:
             condition: succeededOrFailed()
             inputs:
               testResultsFormat: JUnit
-              testResultsFiles: 'results/test-*.xml'
-              searchFolder: '$(System.DefaultWorkingDirectory)/frontend'
+              testResultsFiles: "results/test-*.xml"
+              searchFolder: "$(System.DefaultWorkingDirectory)/frontend"
               failTaskOnFailedTests: true
               failTaskOnMissingResultsFile: true
-            
+
           - script: docker compose logs
             displayName: Collect application logs
             condition: failed()
