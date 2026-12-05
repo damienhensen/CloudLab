@@ -1,0 +1,42 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    displayName: Automated testing
+
+    jobs:
+      - job: BackendTests
+        displayName: Backend tests
+
+        steps:
+          - checkout: self
+
+          - script: |
+              export JAVA_HOME="$JAVA_HOME_21_X64"
+              export PATH="$JAVA_HOME/bin:$PATH"
+
+              java -version
+              docker info
+
+              chmod +x mvnw
+              ./mvnw -B clean verify
+            workingDirectory: backend
+            displayName: Run backend tests
+
+          - task: PublishTestResults@2
+            displayName: Publish backend test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: |
+                **/surefire-reports/TEST-*.xml
+                **/failsafe-reports/TEST-*.xml
+              searchFolder: "$(System.DefaultWorkingDirectory)/backend/target"
+              failTaskOnFailedTests: true
+              failTaskOnMissingResultsFile: true
