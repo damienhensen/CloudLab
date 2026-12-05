@@ -178,3 +178,39 @@ stages:
               repository: cloudlab-frontend
               tags: |
                 $(Build.BuildId)
+
+  - stage: Promote
+    displayName: Promote images to Azure environment
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+    jobs:
+      - job: UpdateGitOps
+        displayName: Update deployment configuration
+
+        steps:
+          - checkout: self
+            persistCredentials: true
+            fetchDepth: 0
+
+          - script: |
+              set -euo pipefail
+
+              git config user.name "CloudLab CI"
+              git config user.email "cloudlab-ci@users.noreply.github.com"
+
+              yq -i '.backend.image.tag = strenv(IMAGE_TAG) | .frontend.image.tag = strenv(IMAGE_TAG)' helm/cloudlab/values-azure.yaml
+
+              git diff
+              git add helm/cloudlab/values-azure.yaml
+
+              if git diff --cached --quiet; then
+                echo "No changes to promote"
+                exit 0
+              fi
+
+              git commit -m "chore(gitops): promote build $IMAGE_TAG [skip ci]"
+              git push origin HEAD:refs/heads/main
+            displayName: Promote container images
+            env:
+              IMAGE_TAG: $(Build.BuildId)
