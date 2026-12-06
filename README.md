@@ -101,7 +101,7 @@ kubectl get pods -n cloudlab
 kubectl get pods,pvc -n monitoring
 ```
 
-The monitoring Application initially requires a manual sync in Argo CD; review the diff before syncing. For a private Git repository, configure Argo CD read-only repository access in its settings and refresh the Applications. Do not uninstall the existing Helm releases during migration.
+Monitoring is automatically deployed and reconciled by Argo CD. For a private Git repository, configure Argo CD read-only repository access in its settings and refresh the Applications. Do not uninstall the existing Helm releases during migration.
 
 Access the dashboards through the tunnel using separate terminals:
 
