@@ -31,6 +31,8 @@
           --node-ip {{ private_ip }}
           --advertise-address {{ private_ip }}
         creates: /etc/systemd/system/k3s.service
+      environment:
+        INSTALL_K3S_VERSION: "v1.37.2+k3s1"
 
     - name: Ensure K3s is running
       ansible.builtin.systemd:
