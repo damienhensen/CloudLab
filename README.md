@@ -103,6 +103,13 @@ kubectl get pods,pvc -n monitoring
 
 Monitoring is automatically deployed and reconciled by Argo CD. For a private Git repository, configure Argo CD read-only repository access in its settings and refresh the Applications. Do not uninstall the existing Helm releases during migration.
 
+Application metrics are exposed through Spring Boot
+Actuator and Micrometer at `/actuator/prometheus`.
+
+The backend ServiceMonitor is configured in
+`helm/monitoring/values.yaml` and deployed by Argo CD.
+No additional secrets or manual installation are required.
+
 Access the dashboards through the tunnel using separate terminals:
 
 ```fish

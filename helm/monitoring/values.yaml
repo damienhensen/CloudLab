@@ -19,6 +19,19 @@ prometheus:
             requests:
               storage: 5Gi
 
+  additionalServiceMonitors:
+    - name: cloudlab-backend
+      namespaceSelector:
+        matchNames:
+          - cloudlab
+      selector:
+        matchLabels:
+          app: backend
+      endpoints:
+        - port: http
+          path: /actuator/prometheus
+          interval: 30s
+
 grafana:
   enabled: true
 
